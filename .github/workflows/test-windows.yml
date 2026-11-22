@@ -1,0 +1,81 @@
+# ------------------------------------------------------------------
+# CI pipeline: run the Selenium tests on Windows
+# Same steps as test-ubuntu.yml, adapted for Windows (PowerShell).
+# ------------------------------------------------------------------
+name: Selenium Tests (Windows)
+
+# Manual trigger only - run it from the "Actions" tab with "Run workflow"
+on:
+  workflow_dispatch:
+
+jobs:
+  selenium-tests:
+    name: Run Selenium tests on windows-latest
+    runs-on: windows-latest
+    # Stop the job automatically if it runs longer than 30 minutes
+    timeout-minutes: 30
+
+    # Windows runners use PowerShell by default. Force UTF-8 output so the
+    # console and report files are written the same way as on Ubuntu.
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONIOENCODING: utf-8
+      PYTHONUTF8: "1"
+
+    steps:
+      # a) Check out the repository code
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      # b) Set up Python
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      # c) Install dependencies from requirements.txt using uv
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+
+      - name: Install dependencies
+        run: uv pip install --system -r requirements.txt
+
+      # d) Make sure the browser and WebDriver are available.
+      #    Chrome is installed under Program Files on the Windows runner and
+      #    ChromeDriver's folder is stored in the CHROMEWEBDRIVER variable.
+      #    Windows paths use backslashes and .exe files, unlike Linux.
+      - name: Check Chrome and ChromeDriver
+        run: |
+          (Get-Item "C:\Program Files\Google\Chrome\Application\chrome.exe").VersionInfo.ProductVersion
+          & "$env:CHROMEWEBDRIVER\chromedriver.exe" --version
+
+      # e) Launch the web server in the background (port 8000).
+      #    Windows has no "nohup ... &", so Start-Process is used instead,
+      #    and Invoke-WebRequest replaces curl for the readiness check.
+      - name: Start web server
+        run: |
+          Start-Process -FilePath python -ArgumentList "-m", "http.server", "8000", "--directory", "web" -WindowStyle Hidden
+          for ($i = 0; $i -lt 20; $i++) {
+            try {
+              Invoke-WebRequest -Uri http://localhost:8000/index.html -UseBasicParsing -TimeoutSec 2 | Out-Null
+              Write-Host "Server is up"
+              exit 0
+            } catch { Start-Sleep -Seconds 1 }
+          }
+          Write-Host "Server did not start"
+          exit 1
+
+      # f) Run the Python test script in headless mode
+      - name: Run Selenium tests
+        run: python test_runner.py --headless
+
+      # Upload the HTML report, results and screenshots as a build artifact
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report-windows
+          path: test-results/
+          retention-days: 30

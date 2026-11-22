@@ -1,0 +1,11 @@
+test_id,description,gpt-5-pro,gpt-5,gpt-5-mini,gpt-5-nano,gpt-4-1,gpt-4o,gpt-4o-mini,o4-mini,batch,expected_total,expected_error
+TC01,Single model without batch discount,,10,,,,,,,,265.00,
+TC02,Single model with batch discount,5,,,,,,,,gpt-5-pro,159.00,
+TC03,All 8 models at 1M tokens without batch,1,1,1,1,1,1,1,1,,148.93,
+TC04,All 8 models at 1M tokens using Apply-to-all batch toggle,1,1,1,1,1,1,1,1,ALL,74.47,
+TC05,Mix of batch and non-batch models,,10,,,,,100,3.5,gpt-4o-mini,430.89,
+TC06,Decimal usage values that need rounding,,,1.333,0.25,,,,,,7.34,
+TC07,Boundary: maximum allowed usage (1000000),,,,,1000000,,,,,19080000.00,
+TC08,Boundary: usage just above maximum (1000001),,,,,1000001,,,,,,too large
+TC09,No usage entered for any model,,,,,,,,,,,at least one model
+TC10,Invalid negative usage value,,-5,,,,,,,,,Invalid usage

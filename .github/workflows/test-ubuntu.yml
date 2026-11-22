@@ -1,0 +1,70 @@
+# ------------------------------------------------------------------
+# CI pipeline: run the Selenium tests on Ubuntu (Linux)
+# ------------------------------------------------------------------
+name: Selenium Tests (Ubuntu)
+
+# Manual trigger only - run it from the "Actions" tab with "Run workflow"
+on:
+  workflow_dispatch:
+
+jobs:
+  selenium-tests:
+    name: Run Selenium tests on ubuntu-latest
+    runs-on: ubuntu-latest
+    # Stop the job automatically if it runs longer than 30 minutes
+    timeout-minutes: 30
+
+    steps:
+      # a) Check out the repository code
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      # b) Set up Python
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      # c) Install dependencies from requirements.txt
+      #    uv is used as a fast replacement for pip
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+
+      - name: Install dependencies
+        run: uv pip install --system -r requirements.txt
+
+      # d) Make sure the browser and WebDriver are available.
+      #    Google Chrome and ChromeDriver come pre-installed on the GitHub
+      #    Ubuntu runner. Selenium Manager also picks the matching driver
+      #    automatically, so we only print the versions for the log.
+      - name: Check Chrome and ChromeDriver
+        run: |
+          google-chrome --version
+          "$CHROMEWEBDRIVER/chromedriver" --version
+
+      # e) Launch the web server in the background (port 8000)
+      #    and wait until the page responds
+      - name: Start web server
+        run: |
+          nohup python -m http.server 8000 --directory web > server.log 2>&1 &
+          for i in $(seq 1 20); do
+            curl -sf http://localhost:8000/index.html > /dev/null && echo "Server is up" && exit 0
+            sleep 1
+          done
+          echo "Server did not start" && cat server.log && exit 1
+
+      # f) Run the Python test script (reads the CSV, opens the browser,
+      #    runs every test case and writes the report). Headless mode is
+      #    needed because the runner has no screen.
+      - name: Run Selenium tests
+        run: python test_runner.py --headless
+
+      # Upload the HTML report, results and screenshots as a build artifact.
+      # "if: always()" uploads the report even when some tests fail.
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report-ubuntu
+          path: test-results/
+          retention-days: 30

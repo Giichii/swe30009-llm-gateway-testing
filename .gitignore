@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+test-results/
+*.pyc
+check_env.bat
+env_check.txt

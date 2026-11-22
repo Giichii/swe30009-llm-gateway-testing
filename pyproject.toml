@@ -1,0 +1,9 @@
+[project]
+name = "llm-gateway-selenium-tests"
+version = "1.0.0"
+description = "SWE30009 project - Selenium automated testing of the LLM AI Gateway Dashboard"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "selenium>=4.25",
+]
