@@ -2,8 +2,8 @@
 
 SWE30009 Software Testing and Reliability, Semester 2 2026.
 
-[![Selenium Tests (Ubuntu)](https://github.com/YOUR-USERNAME/YOUR-REPO/actions/workflows/test-ubuntu.yml/badge.svg)](https://github.com/YOUR-USERNAME/YOUR-REPO/actions/workflows/test-ubuntu.yml)
-[![Selenium Tests (Windows)](https://github.com/YOUR-USERNAME/YOUR-REPO/actions/workflows/test-windows.yml/badge.svg)](https://github.com/YOUR-USERNAME/YOUR-REPO/actions/workflows/test-windows.yml)
+[![Selenium Tests (Ubuntu)](https://github.com/Giichii/swe30009-llm-gateway-testing/actions/workflows/test-ubuntu.yml/badge.svg)](https://github.com/Giichii/swe30009-llm-gateway-testing/actions/workflows/test-ubuntu.yml)
+[![Selenium Tests (Windows)](https://github.com/Giichii/swe30009-llm-gateway-testing/actions/workflows/test-windows.yml/badge.svg)](https://github.com/Giichii/swe30009-llm-gateway-testing/actions/workflows/test-windows.yml)
 
 ## Project structure
 
